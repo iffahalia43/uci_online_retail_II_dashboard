@@ -1,0 +1,12 @@
+# Compiled Java & build directories
+out/
+build/
+build_country/
+*.class
+
+# Large raw CSV source (clean_retail.txt already holds the cleaned dataset)
+online_retail_II.csv
+
+# OS / Editor files
+.DS_Store
+Thumbs.db

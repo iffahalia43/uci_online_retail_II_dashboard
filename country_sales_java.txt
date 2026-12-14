@@ -1,0 +1,33 @@
+Australia	49209.71
+Austria	2999.69
+Bahrain	459.40
+Belgium	16942.55
+Canada	1751.88
+Channel Islands	7894.96
+Cyprus	5385.91
+Czech Republic	277.48
+Denmark	4863.56
+EIRE	97484.93
+European Community	432.05
+Finland	11357.60
+France	85122.65
+Germany	94022.48
+Greece	2099.28
+Iceland	2540.29
+Israel	138.03
+Italy	3664.11
+Japan	17134.16
+Lithuania	1661.06
+Malta	833.16
+Netherlands	89850.96
+Norway	14655.10
+Poland	3904.21
+Portugal	13162.27
+Singapore	8209.58
+Spain	25007.25
+Sweden	9316.36
+Switzerland	27692.51
+USA	2464.75
+United Arab Emirates	975.54
+United Kingdom	3269254.31
+Unspecified	1151.78
