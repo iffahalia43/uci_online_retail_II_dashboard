@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UCI Online Retail II Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="saas-frame">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-mark">OR</div>
+          <div>
+            <div class="brand-name">UCI Online Retail II Dashboard</div>
+          </div>
+        </div>
+
+        <div class="nav-section-label">ANALYTICS</div>
+        <nav class="sidebar-nav" aria-label="Analytics Sections">
+          <button type="button" class="tab-btn active" data-tab="overview">
+            <span class="tab-num">0</span>
+            <span class="tab-label">Overview &amp; Parity</span>
+            <span class="tab-chevron">›</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="descriptive">
+            <span class="tab-num">1</span>
+            <span class="tab-label">Descriptive</span>
+            <span class="tab-chevron">›</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="diagnostic">
+            <span class="tab-num">2</span>
+            <span class="tab-label">Diagnostic</span>
+            <span class="tab-chevron">›</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="predictive">
+            <span class="tab-num">3</span>
+            <span class="tab-label">Predictive</span>
+            <span class="tab-chevron">›</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="prescriptive">
+            <span class="tab-num">4</span>
+            <span class="tab-label">Prescriptive</span>
+            <span class="tab-chevron">›</span>
+          </button>
+        </nav>
+
+        <div class="nav-section-label">DATA &amp; STACK</div>
+        <div class="sidebar-meta-list">
+          <div class="sidebar-meta-item">
+            <span class="meta-dot"></span>
+            <span>Source: <code>clean_retail.txt</code></span>
+          </div>
+          <div class="sidebar-meta-item">
+            <span class="meta-dot"></span>
+            <span>Backend: Java 8 HTTP</span>
+          </div>
+          <div class="sidebar-meta-item">
+            <span class="meta-dot"></span>
+            <span>Verify: Hadoop MapReduce</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Dark-Green Dataset Card -->
+      <div class="sidebar-status-card">
+        <div class="status-eyebrow">Hadoop Parity Check</div>
+        <div class="status-title">Online Retail Dataset</div>
+        <div class="status-sub" id="meta-rows">Loading...</div>
+        <div id="parity-badge" class="parity-badge" title="Comparison against Hadoop MapReduce outputs monthly_sales_java.txt and country_sales_java.txt">
+          Checking Parity...
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Top Header Bar (hidden on Tab 4 Prescriptive so Prescriptive has its own clean header) -->
+      <header class="top-header" id="main-top-header">
+        <div class="header-title-block">
+          <h1 id="page-title">Performance Summary</h1>
+        </div>
+
+        <div class="controls-bar" id="global-controls-bar">
+          <div class="control-group">
+            <label for="country-filter">Market / Country</label>
+            <select id="country-filter">
+              <option value="ALL">All Countries</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label>Time Coverage</label>
+            <div class="segmented" id="scope-toggle">
+              <button type="button" class="seg-btn active" data-scope="ALL">All (2010–2011)</button>
+              <button type="button" class="seg-btn" data-scope="2011">2011 Full Coverage</button>
+            </div>
+          </div>
+
+          <div class="control-actions">
+            <button type="button" id="reset-filters-btn" class="btn btn-ghost hidden">Reset</button>
+            <a id="export-csv-btn" class="btn btn-primary" href="/api/export.csv?country=ALL&scope=ALL">Export CSV ↗</a>
+          </div>
+        </div>
+      </header>
+
+      <div id="active-filter-banner" class="filter-banner hidden">
+        <span>Active Filter: <strong id="filter-banner-text"></strong></span>
+        <button type="button" id="banner-clear-btn" class="link-btn">Clear filter</button>
+      </div>
+
+      <main class="main-content">
+        <!-- ==================== TAB 0: OVERVIEW ==================== -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="kpi-grid" id="kpi-grid"></div>
+        </section>
+
+        <!-- ==================== TAB 1: DESCRIPTIVE ==================== -->
+        <section id="tab-descriptive" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Monthly Performance Time-Series (Year-Month)</h2>
+              </div>
+              <div class="card-controls">
+                <div class="segmented" id="ts-metric-toggle">
+                  <button type="button" class="seg-btn active" data-metric="revenue">Revenue (£)</button>
+                  <button type="button" class="seg-btn" data-metric="quantity">Quantity (Units)</button>
+                  <button type="button" class="seg-btn" data-metric="orders">Orders</button>
+                </div>
+                <div class="segmented" id="ts-style-toggle">
+                  <button type="button" class="seg-btn active" data-style="line">Line</button>
+                  <button type="button" class="seg-btn" data-style="bar">Bar</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-legend" id="ts-legend"></div>
+            <div class="chart-wrap chart-box-320" id="chart-timeseries"></div>
+          </div>
+
+          <div class="bento-grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Top 15 Products</h2>
+                </div>
+                <div class="segmented" id="product-metric-toggle">
+                  <button type="button" class="seg-btn active" data-metric="revenue">By Revenue (£)</button>
+                  <button type="button" class="seg-btn" data-metric="quantity">By Units Sold</button>
+                </div>
+              </div>
+              <div class="chart-wrap chart-box-340" id="chart-top-products"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Country Revenue Breakdown</h2>
+                  <p class="card-desc">Top 15 markets ranked by total revenue (£)</p>
+                </div>
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="exclude-uk-toggle">
+                  <span>Exclude UK (Zoom International)</span>
+                </label>
+              </div>
+              <div class="chart-wrap chart-box-340" id="chart-top-countries"></div>
+            </div>
+          </div>
+
+          <div class="bento-grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Interactive Geographic Sales Map</h2>
+                  <p class="card-desc">Bubble size = Revenue (£) · Color = Average spend per order · Click a market to filter</p>
+                </div>
+                <div class="segmented" id="map-zoom-toggle">
+                  <button type="button" class="seg-btn active" data-zoom="world">World View</button>
+                  <button type="button" class="seg-btn" data-zoom="europe">Europe Focus</button>
+                </div>
+              </div>
+              <div class="chart-legend" id="geo-legend"></div>
+              <div class="chart-wrap geo-wrap chart-box-320" id="chart-geo-map"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>All Countries Summary Table</h2>
+                </div>
+                <input type="search" id="country-search" class="search-input" placeholder="Search country...">
+              </div>
+              <div class="table-scroll table-box-340">
+                <table class="data-table" id="country-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Country</th>
+                      <th>Region</th>
+                      <th class="num">Revenue (£)</th>
+                      <th class="num">Share</th>
+                      <th class="num">Units</th>
+                      <th class="num">Orders</th>
+                      <th class="num">Custs</th>
+                      <th class="num">Avg Order (£)</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: DIAGNOSTIC ==================== -->
+        <section id="tab-diagnostic" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Country × Year-Month Intensity Heatmap</h2>
+                <p class="card-desc">Seasonality and sales intensity across top 10 countries</p>
+              </div>
+              <div class="segmented" id="heatmap-metric-toggle">
+                <button type="button" class="seg-btn active" data-metric="revenue">Revenue (£)</button>
+                <button type="button" class="seg-btn" data-metric="orders">Order Count</button>
+                <button type="button" class="seg-btn" data-metric="shareOfCountryPct">% of Country Total</button>
+              </div>
+            </div>
+            <div class="chart-legend" id="heatmap-legend"></div>
+            <div class="heatmap-scroll" id="chart-heatmap"></div>
+          </div>
+
+          <div class="bento-grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Customer Order Frequency Segments</h2>
+                  <p class="card-desc">Comparing share of buyers (%) vs. share of total revenue (£)</p>
+                </div>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="swatch" style="background:#86a895"></span>% of Customers</span>
+                <span class="legend-item"><span class="swatch" style="background:#1A3C2B"></span>% of Revenue (£)</span>
+              </div>
+              <div class="chart-wrap chart-box-300" id="chart-customer-segments"></div>
+              <div class="table-scroll mt-12">
+                <table class="data-table compact" id="segment-table">
+                  <thead>
+                    <tr>
+                      <th>Customer Tier</th>
+                      <th class="num">Customers</th>
+                      <th class="num">Orders</th>
+                      <th class="num">Avg Spend (£)</th>
+                      <th class="num">Avg Order (£)</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Price Tier vs. Quantity &amp; Revenue Pattern</h2>
+                  <p class="card-desc">Bar = Revenue Share (%) · Line = Avg Units per Order Line</p>
+                </div>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="swatch" style="background:#1A3C2B"></span>Revenue Share (%)</span>
+                <span class="legend-item"><span class="swatch swatch-dashed" style="border-color:#d97706"></span>Avg Units / Order Line</span>
+              </div>
+              <div class="chart-wrap chart-box-300" id="chart-price-tiers"></div>
+              <div class="table-scroll mt-12">
+                <table class="data-table compact" id="price-tier-table">
+                  <thead>
+                    <tr>
+                      <th>Unit Price Tier</th>
+                      <th class="num">Line Items</th>
+                      <th class="num">Avg Qty / Line</th>
+                      <th class="num">Revenue (£)</th>
+                      <th class="num">Rev Share</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: PREDICTIVE ==================== -->
+        <section id="tab-predictive" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Revenue Trend &amp; 3-Month Projection</h2>
+                <p class="card-desc">Baseline linear trend projection for Jan–Mar 2012 based on 2011 monthly revenue.</p>
+              </div>
+            </div>
+
+            <div class="forecast-toolbar">
+              <div class="model-metrics" id="forecast-metrics"></div>
+              <span class="card-pill">2011 Full Coverage</span>
+            </div>
+
+            <div class="chart-legend">
+              <span class="legend-item"><span class="swatch" style="background:#1A3C2B"></span>Actual Revenue (£)</span>
+              <span class="legend-item"><span class="swatch swatch-dashed" style="border-color:#d97706"></span>Linear Trend</span>
+              <span class="legend-item"><span class="swatch" style="background:#16a34a"></span>3-Month Projection (Jan–Mar 2012)</span>
+            </div>
+            <div class="chart-wrap chart-box-340" id="chart-forecast"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: PRESCRIPTIVE ==================== -->
+        <section id="tab-prescriptive" class="tab-panel">
+          <div class="rx-header-card">
+            <div class="rx-header-top">
+              <div>
+                <h1 class="rx-page-title">4. Prescriptive Action Plan</h1>
+                <p class="rx-page-sub">Practical next steps based on our sales and customer findings</p>
+              </div>
+              <span class="card-pill">Prescriptive Analytics</span>
+            </div>
+            <div class="rx-summary-pills">
+              <span class="rx-pill">Grow International Sales</span>
+              <span class="rx-pill">Prepare Stock Before Peaks</span>
+              <span class="rx-pill">Keep Repeat Buyers</span>
+              <span class="rx-pill">Bundle Popular Cheap Items</span>
+            </div>
+          </div>
+
+          <div class="prescriptive-grid-2x2" id="prescriptive-cards"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
